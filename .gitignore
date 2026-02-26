@@ -9,7 +9,19 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+**/build
 /captures
 .externalNativeBuild
 .cxx
 local.properties
+
+# Gradle caches and outputs
+.gradle/
+
+# Android Studio / IntelliJ
+*.ipr
+*.iws
+
+# Lint and build reports (generated; optional to track)
+**/reports/
+**/lint-cache/

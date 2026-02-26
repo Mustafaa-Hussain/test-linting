@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  lint.xml: Controls which issues are reported and at what severity.
+  Changes here directly affect the lint report (lint-results-debug.html).
+  Use: Run "gradlew lint" and open app/build/reports/lint-results-debug.html
+-->
+<lint>
+    <!-- ========== ERRORS (block build when abortOnError=true) ========== -->
+    <!-- HardcodedText: UI strings should be in res/values/strings.xml for i18n -->
+    <issue id="HardcodedText" severity="error" />
+
+
+    <!-- ========== WARNINGS (reported but do not block by default) ========== -->
+    <!-- UnusedResources: Unused strings/drawables/colors increase APK size -->
+    <issue id="UnusedResources" severity="warning" />
+
+    <!-- ComposableNaming: Composable functions must start with uppercase -->
+    <issue id="ComposableNaming" severity="error" />
+
+    <!-- ModifierParameter: Modifier should be first optional parameter -->
+    <issue id="ModifierParameter" severity="warning" />
+
+    <!-- ========== INFORMATIONAL (suggestions only) ========== -->
+    <!-- StringTemplate: Prefer string templates over concatenation -->
+    <issue id="StringTemplate" severity="informational" />
+
+    <!-- VariableCouldBeVal: Variable never reassigned → use val -->
+    <issue id="VariableCouldBeVal" severity="informational" />
+
+    <!-- ========== IGNORED (not reported – show how config affects output) ========== -->
+    <!-- TypographyQuotes: "Smart" quotes – often disabled in codebases -->
+    <issue id="TypographyQuotes" severity="ignore" />
+
+    <!-- TypographyFractions: ½ vs 1/2 – disable if not needed -->
+    <issue id="TypographyFractions" severity="ignore" />
+
+    <!-- IconMissingDensityFolder: Missing drawable-mdpi/hdpi etc. – ignore for demos -->
+    <issue id="IconMissingDensityFolder" severity="ignore" />
+
+    <!-- ========== FILE-SPECIFIC: Ignore only in certain paths ========== -->
+    <!-- Example: ignore UnusedResources only in one file (uncomment to try) -->
+
+    <issue id="UnusedResources">
+        <ignore path="res/values/strings.xml" />
+    </issue>
+
+
+    <!-- ========== CUSTOM SEVERITY: Raise lower-priority issues ========== -->
+    <!-- Example: treat MissingTranslation as error in release builds (handled in Gradle per variant) -->
+</lint>

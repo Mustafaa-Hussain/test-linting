@@ -1,4 +1,4 @@
-@## What is Linting?
+## What is Linting?
 
 Linting is the automated process of using `static analysis` tools—linters—to scan source code for programming errors, bugs, stylistic inconsistencies, and suspicious constructs.
 
@@ -33,23 +33,31 @@ Android Lint is a static analysis framework built into the Android Gradle Plugin
 ### How Android Lint Works
 
 ```
-Source Code → Lint Checker → Issue Report
-     ↑              ↑
-  .kt/.java    rules.xml     warnings/errors
+App source files (.kt, .java, XML, icons, ProGuard)
+         ↓
+   lint.xml (optional config)
+         ↓
+   Lint tool (Gradle / IDE)
+         ↓
+   Issue report (Inspection Results / build/reports/lint-results-*.html)
 ```
 
 ### Running Lint in Android Studio
 
-1. **From Menu**: Analyze → Inspect Code
-2. **From Terminal**: `./gradlew lint`
-3. **From Build**: Lint runs automatically on each build (can be configured)
+1. **From Menu**: **Code → Inspect Code** (then choose scope and profile)
+2. **From Terminal**: `.\gradlew lint`
+3. **Variant**: Lint checks the default variant; use e.g. `./gradlew lintRelease` for release. Lint is **not** run automatically as part of build—add it to CI if you want it on every build.
 
 ### Lint Issue Severity Levels
 
-- **Error** - Must fix, code won't compile or will crash
-- **Warning** - Should fix, may cause issues
-- **Informational** - Suggestions for improvement
-- **Ignore** - Can be suppressed if necessary
+(As per [official Android Lint docs](https://developer.android.com/studio/write/lint)):
+
+- **Error** – Must fix; can block build if `abortOnError` is true
+- **Warning** – Should fix; may cause issues
+- **Informational** – Suggestions for improvement
+- **Fatal** – Highest severity; always reported
+- **Ignore** / **Disable** – Issue not reported
+- **Enable** – Explicitly turn on a check
 
 ---
 
@@ -239,7 +247,7 @@ Static references to Context/View can cause memory leaks.
 ### 11. SetJavaScriptEnabled (JavaScript in WebView)
 - Only enable JavaScript in WebView when needed
 
-### 12.AllowBackup (Backup Configuration)
+### 12. AllowBackup (Backup Configuration)
 - Explicitly configure allowBackup for sensitive data
 
 ### 13. ExportedContentProvider/Receiver/Service
@@ -263,7 +271,7 @@ Static references to Context/View can cause memory leaks.
 
 ---
 
-## Modern Android Rules
+## Android Rules
 
 - **CoroutineDispatchers**: Use correct dispatcher (IO for blocking, Main for UI)
 - **SuspendFunction**: Don't block without withContext
@@ -281,41 +289,56 @@ Static references to Context/View can cause memory leaks.
 
 ## Demo: Running Android Lint
 
-```bash
-# Run lint from terminal
-./gradlew lint
+**Reference:** [Improve your code with lint checks \| Android Developers](https://developer.android.com/studio/write/lint)
 
-# Run lint for a specific variant
-./gradlew lintDebug
+### Step 1: Run Lint
+
+```bash
+gradlew lint
 ```
 
 ### Step 2: View Lint Report
 
-After running lint, find the report at:
-```
-app/build/reports/lint-results.html
-```
+After running lint, open the report:
 
-Open in browser to see all issues with explanations.
+- **Path**: `app/build/reports/lint-results-debug.html` (or `lint-results-release.html` for release)
+- Open in a browser to see issues with explanations and locations.
 
 ### Step 3: Configure Lint Options
 
-In `build.gradle`:
+In `app/build.gradle.kts` (Kotlin DSL):
 
-```groovy
+```kotlin
 android {
     lint {
-        abortOnError false          // Don't stop build on errors
-        checkReleaseBuilds true     // Check release builds
-        warningsAsErrors true       // Treat warnings as errors
-        disable 'UnusedResources'   // Disable specific rule
-        enable 'HardcodedText'      // Enable specific rule
-        
-        // Define which issues are fatal
-        fatal 'NewApi', 'InlineMe'
+        abortOnError = true       // stop build on errors
+        checkReleaseBuilds = true  // Check release builds
+        warningsAsErrors = false   // Set true to treat warnings as errors
+        ignoreWarnings = false     // Set true to only report errors
+        quiet = false              // Set true to reduce progress output
+        checkDependencies = false  // Set true to lint dependencies too
+        disable += "UnusedResources"  // Disable specific rules
+        enable += "HardcodedText"      // Enable extra rules
+        fatal += listOf("NewApi", "InlineMe")  // These always fail build
+        baseline = file("lint-baseline.xml")   // Optional: baseline file
     }
 }
 ```
+
+Or in `lint.xml` (project root) to set severity per issue:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <issue id="HardcodedText" severity="error" />
+    <issue id="IconMissingDensityFolder" severity="ignore" />
+    <issue id="ObsoleteLayoutParam">
+        <ignore path="res/layout/activation.xml" />
+    </issue>
+</lint>
+```
+
+To list all available issue IDs (standalone lint tool): `lint --list`
 
 ### Step 4: Suppress Lint Warnings (When Necessary)
 
@@ -326,7 +349,7 @@ fun example() {
 }
 ```
 
-Or in XML:
+Or in XML (add `xmlns:tools="http://schemas.android.com/tools"` to root):
 
 ```xml
 <EditText
@@ -359,11 +382,31 @@ fun getLocation() {
 
 ### In Gradle
 
-```groovy
+```kotlin
+// build.gradle.kts
 lint {
-    disable 'HardcodedText', 'MissingTranslation'
+    disable += "HardcodedText"
+    disable += "MissingTranslation"
 }
 ```
+
+```groovy
+// build.gradle (Groovy)
+lint { disable 'HardcodedText', 'MissingTranslation' }
+```
+
+---
+
+## Warnings Baseline (Official Doc)
+
+When you have many existing issues, you can create a **baseline** so only *new* issues fail the build:
+
+1. In `app/build.gradle.kts`: `lint { baseline = file("lint-baseline.xml") }`
+2. Run lint (e.g. `gradlew lintDebug -Dlint.baselines.continue=true`); the tool creates `lint-baseline.xml`.
+3. Commit the baseline; from then on, only issues not in the baseline are reported.
+4. To refresh the baseline, delete `lint-baseline.xml` and run lint again.
+
+**Note:** Baselines apply to batch/CI runs; in-editor checks do not use the baseline.
 
 ---
 
@@ -399,3 +442,15 @@ Linting helps you:
 - Catch bugs early in the development cycle
 - Enforce team coding standards
 - Improve app performance and security
+
+---
+
+## Session Flow (This Demo)
+
+1. **Open** [Android Lint official doc](https://developer.android.com/studio/write/lint) and this project.
+2. **Run** `gradlew lint` (Windows) or `./gradlew lint` (macOS/Linux) from project root.
+3. **Open** `app/build/reports/lint-results-debug.html` and walk through reported issues (e.g. in `LintDemoScreen.kt`, `MainActivity.kt`, `res/values/strings.xml`). Use **EXPECTED-LINT-CASES.md** for a full list of expected cases and how `lint.xml` affects each.
+4. **Show** how **lint.xml** affects the report: change one issue’s severity (e.g. `HardcodedText` from `error` to `ignore`), run lint again, and show the difference in the HTML report.
+5. **Show** suppression: add `@SuppressLint("HardcodedText")` or `tools:ignore="HardcodedText"` and re-run lint.
+6. **Show** config: edit `lint.xml` (e.g. uncomment `<ignore path="...">`) or `app/build.gradle.kts` lint block and re-run.
+7. **(Optional)** Create a baseline: add `baseline = file("lint-baseline.xml")`, run lint, show that only new issues are reported.

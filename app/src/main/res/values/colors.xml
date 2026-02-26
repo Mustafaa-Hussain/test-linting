@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Demo: UnusedResources - this color is never referenced -->
+    <color name="unused_demo_color">#FFFF0000</color>
 </resources>

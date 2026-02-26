@@ -4,13 +4,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun LintDemoScreen(modifier: Modifier = Modifier) {
@@ -32,6 +33,7 @@ fun LintDemoScreen(modifier: Modifier = Modifier) {
     }
 }
 
+/** Demo: ComposableNaming - composable should start with uppercase. */
 @Composable
 fun lowercaseComposable() {
     Text("This should start with uppercase")
@@ -67,4 +69,28 @@ fun MagicNumberDemo() {
 @Composable
 fun UnusedParameterDemo(name: String) {
     Text("Hello World")
+}
+
+/** Demo: VariableCouldBeVal - variable is never reassigned. */
+@Composable
+fun VariableCouldBeValDemo() {
+    var neverReassigned = 42
+    Text("Value: $neverReassigned")
+}
+
+/** Demo: Unused variable. */
+@Composable
+fun UnusedVariableDemo() {
+    val unusedLocal = "not used"
+    Text("Hello")
+}
+
+// this is just for test sonar plugin
+class LintDemoScreen {
+    suspend fun test(x: Int, x8: Int, x7: Int, x6: Int, x5: Int, x4: Int) {
+        withContext(Dispatchers.IO) {
+            val result = x + x8 + x7 + x6 + x5 + x4
+            println("Result: $result")
+        }
+    }
 }

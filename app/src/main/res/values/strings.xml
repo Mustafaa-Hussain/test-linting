@@ -5,4 +5,5 @@
     <string name="hello_world">Hello World</string>
     <string name="click_here">Click here</string>
     <string name="welcome_message">Welcome</string>
+    <string name="un_used_string">Goodbye</string>
 </resources>
